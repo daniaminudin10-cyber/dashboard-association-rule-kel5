@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Online Retail BI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">Retail<span>BI</span></div>
+    <p class="muted">Business Intelligence</p>
+    <nav>
+      <a href="/">Dashboard</a>
+      <a href="/produk">Produk Terlaris</a>
+      <a href="/transaksi">Tren Transaksi</a>
+      <a href="/asosiasi">Association Rules</a>
+      <a href="/rekomendasi">Rekomendasi Produk</a>
+    </nav>
+    <div class="side-note">Online Retail Dataset<br>FP-Growth · Association Rules</div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><span class="eyebrow">ANALISIS DATA PENJUALAN</span><h1>{% block heading %}Dashboard{% endblock %}</h1></div><span class="pill">Flask Dashboard</span></header>
+    {% block content %}{% endblock %}
+    <footer>Online Retail BI Dashboard · FP-Growth & Association Rule Mining</footer>
+  </main>
+  {% block scripts %}{% endblock %}
+</body></html>
