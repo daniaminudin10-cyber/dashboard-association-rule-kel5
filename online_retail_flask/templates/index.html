@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Intelligence Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script defer src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</head>
+<body>
+<header>
+  <div><h1>Business Intelligence Dashboard</h1><p>Analisis Pola Pembelian Pelanggan menggunakan FP-Growth</p></div>
+  <p>Online Retail Dataset<br>Periode 2010–2011 ({{ periode[0].strftime('%d/%m/%Y') }} – {{ periode[1].strftime('%d/%m/%Y') }})</p>
+</header>
+<main>
+<section class="kpis">
+  {% for label, value in [('Total transaksi', kpi.transaksi|angka), ('Total produk', kpi.produk|angka), ('Total pendapatan', '£' ~ (kpi.pendapatan|angka)), ('Frequent itemsets', kpi.itemsets|angka), ('Association rules', kpi.aturan|angka)] %}
+  <article><span>{{ label }}</span><strong>{{ value }}</strong></article>
+  {% endfor %}
+</section>
+
+<section class="panel"><h2>Tren transaksi bulanan</h2><p>Jumlah invoice dan pendapatan. Desember 2011 belum penuh (data sampai {{ periode[1].strftime('%d/%m/%Y') }}).</p><div class="chart"><canvas id="trend"></canvas></div></section>
+
+<div class="two">
+  <section class="panel"><h2>10 produk terlaris</h2><p>Berdasarkan jumlah unit terjual</p><div class="chart tall"><canvas id="products"></canvas></div></section>
+  <section class="panel"><h2>Pendapatan per negara</h2><p>United Kingdom menyumbang {{ (uk*100)|angka(1) }}%. Grafik menampilkan 10 negara teratas lainnya.</p><div class="chart tall"><canvas id="countries"></canvas></div></section>
+</div>
+
+<section class="panel"><h2>Hasil FP-Growth</h2>
+  <p>{{ kpi.itemsets|angka }} frequent itemsets menghasilkan {{ kpi.aturan|angka }} association rules.</p>
+  <dl>
+    <div><dt>Support tertinggi</dt><dd>{{ (metrik.support*100)|angka(2) }}%</dd><small>Porsi transaksi yang memuat seluruh produk dalam aturan</small></div>
+    <div><dt>Rata-rata confidence</dt><dd>{{ (metrik.confidence*100)|angka(2) }}%</dd><small>Peluang membeli B jika sudah membeli A</small></div>
+    <div><dt>Lift tertinggi</dt><dd>{{ metrik.lift|angka(2) }}</dd><small>Di atas 1 berarti hubungan lebih kuat daripada kebetulan</small></div>
+  </dl>
+  <div class="filters"><label>Cari produk <input id="q" type="search"></label><label>Lift minimum <input id="minLift" type="number" min="1" step="1" value="1"></label></div>
+  <div class="scroll"><table><thead><tr><th>Produk A (Antecedent)</th><th>Produk B (Consequent)</th><th>Support</th><th>Confidence</th><th>Lift ↓</th></tr></thead><tbody id="rules"></tbody></table></div>
+  <div class="pager"><button id="prev">Sebelumnya</button><span id="info" aria-live="polite">Memuat…</span><button id="next">Berikutnya</button></div>
+</section>
+
+<section class="panel"><h2>Peta hubungan antarproduk</h2><p>Nilai Lift antara 10 produk dengan hubungan satu-ke-satu terbanyak. Makin gelap makin kuat, kosong berarti tidak ada aturan. Nomor kolom mengikuti nomor baris.</p><div class="scroll"><table id="heatmap"></table></div></section>
+
+<section class="panel"><h2>Rekomendasi bisnis</h2><p>Dipilih dari aturan dengan confidence minimal 50%, tanpa item ongkos kirim.</p>
+  <div class="two">
+  {% for r in rekomendasi %}
+    <article class="rec"><h3>{{ r.judul }}</h3><p>{{ r.teks }}</p><small>Support {{ (r.support*100)|angka(2) }}% · Confidence {{ (r.confidence*100)|angka(1) }}% · Lift {{ r.lift|angka(2) }}</small></article>
+  {% endfor %}
+  </div>
+</section>
+</main>
+</body>
+</html>
